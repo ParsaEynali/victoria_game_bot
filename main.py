@@ -109,12 +109,45 @@ Trade = True
 def AdminPanel(message):
     user_id = message.from_user.id
     if user_id == ADMIN_ID:
+        global AdminPanelMarkup
         AdminPanelMarkup = types.InlineKeyboardMarkup(row_width=2)
         AdminPanelMarkup.add(types.InlineKeyboardButton("⚙️تنظیمات", callback_data='setting'))
         AdminPanelMarkup.add(types.InlineKeyboardButton("📢چنل گیم", url=f"https://t.me/{CHANNEL_ID}"))
         bot.send_message(message.chat.id , "خوش آمدید", reply_markup=AdminPanelMarkup)
 
 @bot.callback_query_handler(func=lambda call: True)
+def AdminPanelCallBackHandler(call):
+    global enable_bot, UpGrade, Statement, PrivateMessage, treaty, WarSystem, Trade
+    if call.data == "setting":
+        AdminPanelSetting = types.InlineKeyboardMarkup(row_width=3)
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"ربات {'🟢' if enable_bot else '🔴'}", callback_data="change:botbtn"))
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"ارتقا {'🟢' if UpGrade else '🔴'}", callback_data="change:upgradebtn"))
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"بیانیه {'🟢' if Statement else '🔴'}", callback_data="change:statementbtn"))
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"پیام خصوصی {'🟢' if PrivateMessage else '🔴'}", callback_data="change:privatebtn"))
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"معاهده {'🟢' if treaty else '🔴'}", callback_data="change:treatybtn"))
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"لشکرکشی {'🟢' if WarSystem else '🔴'}", callback_data="change:warbtn"))
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"تجارت جهانی {'🟢' if Trade else '🔴'}", callback_data="change:Tradebtn"))
+        AdminPanelSetting.add(types.InlineKeyboardButton(f"برگشت🔙", callback_data="AdminSettingBack"))
+        bot.edit_message_text("به پنل تنظیمات خوش امدید \n رنگ سبز به معنی روشن بودن قابلیت است و رنگ قرمز به معنی خاموش بودن قابلیت.", call.message.chat.id, call.message.message_id, reply_markup=AdminPanelSetting)
+    elif call.data.startswith("change:"):
+        option = call.data.split(":")[1]
+        if option == "botbtn":
+            enable_bot = not enable_bot
+        elif option == "upgradebtn":
+            UpGrade = not UpGrade
+        elif option == "statementbtn":
+            Statement = not Statement
+        elif option == "privatebtn":
+            PrivateMessage = not PrivateMessage
+        elif option == "treatybtn":
+            treaty = not treaty
+        elif option == "warbtn":
+            WarSystem = not WarSystem
+        elif option == "Tradebtn":
+            Trade = not Trade
+        elif call.data == "AdminSettingBack":
+            bot.edit_message_text("خوش امدید", call.message.chat.id, call.message.message_id, reply_markup=AdminPanelMarkup)
+    bot.edit_message_reply_markup(call.message.chat.id, call.message.message_id, reply_markup=AdminPanelSetting)
 
 @bot.message_handler(commands=['start'])
 def start(message):
@@ -125,7 +158,7 @@ def start(message):
         if user:
             markup = types.InlineKeyboardMarkup(row_width=2)
             markup.add(types.InlineKeyboardButton("💰 دارایی", callback_data='assets'))
-            markup.add(types.InlineKeyboardButton("🛠️ ارتقا", callback_data='upgrade'))
+            markup.add(types.InlineKeyboardButton(" 🛠️ارتقا", callback_data='upgrade'))
             markup.add(types.InlineKeyboardButton("🙌 بیانیه", callback_data='statement'))
             markup.add(types.InlineKeyboardButton("✉️ پیام خصوصی", callback_data='private_message'))
             markup.add(types.InlineKeyboardButton("📜 معاهده", callback_data='treaty'))
@@ -144,14 +177,22 @@ def start(message):
 
 @bot.callback_query_handler(func=lambda call: True)
 def callback_query(call):
-    if call.data.startswith('trd:'):
-        trade_system.handle_callback(call)
-        return
-    user_id = call.from_user.id
-    data_parts = call.data.split('_')
-    global item_to_upgrade
-    item_to_upgrade = '_'.join(call.data.split('_')[1:])
-    #print(data_parts)
+    if enable_bot == True:
+        if Trade == True:
+            if call.data.startswith('trd:'):
+                trade_system.handle_callback(call)
+                return
+            user_id = call.from_user.id
+            data_parts = call.data.split('_')
+            global item_to_upgrade
+            item_to_upgrade = '_'.join(call.data.split('_')[1:])
+            #print(data_parts)
+        else:
+            bot.send_message(call.message.chat.id, text="این قابلیت خاموش است")
+    else: 
+        bot.send_message(call.message.chat.id)
+            
+
 
     if data_parts[0] == 'assets':
         show_assets(call.message)
