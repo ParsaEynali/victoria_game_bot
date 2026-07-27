@@ -6,6 +6,7 @@ import html
 import trade_system
 
 # Initialize the bot with your token
+
 API_TOKEN = 'YOUR TOKEN'
 ADMIN_ID = 000
 CHANNEL_ID = "YOUR CHANNEL ID, EXAMPLE : @SOMETHING"
