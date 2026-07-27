@@ -95,6 +95,25 @@ def set_lord(message):
     else:
         bot.reply_to(message, "این دستور فقط در گروه‌ها قابل استفاده است.")
 
+enable_bot = True
+UpGrade = True
+Statement = True
+PrivateMessage = True
+treaty = True
+WarSystem = True
+Trade = True
+
+# Admin Panel System
+@bot.message_handler(commands=["admin"], chat_types=['private'])
+def AdminPanel(message):
+    user_id = message.from_user.id
+    if user_id == ADMIN_ID:
+        AdminPanelMarkup = types.InlineKeyboardMarkup(row_width=2)
+        AdminPanelMarkup.add(types.InlineKeyboardButton("⚙️تنظیمات", callback_data='setting'))
+        AdminPanelMarkup.add(types.InlineKeyboardButton("📢چنل گیم", url=f"https://t.me/{CHANNEL_ID}"))
+        bot.send_message(message.chat.id , "خوش آمدید", reply_markup=AdminPanelMarkup)
+
+@bot.callback_query_handler(func=lambda call: True)
 
 @bot.message_handler(commands=['start'])
 def start(message):
@@ -244,27 +263,32 @@ def show_assets(message):
 
 
 def show_upgrade_options(message):
-    markup = types.InlineKeyboardMarkup(row_width=3)
-    markup.add(types.InlineKeyboardButton("کارخونه سنگ", callback_data='upgrade_stone_factory'))
-    markup.add(types.InlineKeyboardButton("کارخونه چوب", callback_data='upgrade_wood_factory'))
-    markup.add(types.InlineKeyboardButton("کارخونه آهن", callback_data='upgrade_iron_factory'))
-    markup.add(types.InlineKeyboardButton("معدن طلا", callback_data='upgrade_gold_mine'))
-    markup.add(types.InlineKeyboardButton("زمین کشاورزی", callback_data='upgrade_farm_farm'))
-    markup.add(types.InlineKeyboardButton("دامداری", callback_data='upgrade_animal_farm'))
-    markup.add(types.InlineKeyboardButton("کارخانه لباس", callback_data='upgrade_clothes_factory'))
-    markup.add(types.InlineKeyboardButton("بانک", callback_data='upgrade_bank_bank'))
-    markup.add(types.InlineKeyboardButton("کمپ سرباز شمشیرزن", callback_data='upgrade_swordsmen_camp'))
-    markup.add(types.InlineKeyboardButton("کمپ سرباز تفنگدار", callback_data='upgrade_gunmen_camp'))
-    markup.add(types.InlineKeyboardButton("کمپ سواره‌نظام شمشیرزن", callback_data='upgrade_cavalryswordsmen_camp'))
-    markup.add(types.InlineKeyboardButton("کمپ سواره‌نظام تفنگدار", callback_data='upgrade_cavalrygunmen_camp'))
-    markup.add(types.InlineKeyboardButton("کمپ گارد ویژه", callback_data='upgrade_specialguard_camp'))
-    markup.add(types.InlineKeyboardButton("کارخانه توپ متوسط", callback_data='upgrade_mediumcannon_factory'))
-    markup.add(types.InlineKeyboardButton("کارخانه توپ بزرگ", callback_data='upgrade_largecannon_factory'))
-    markup.add(types.InlineKeyboardButton("کشتی‌سازی کوچک", callback_data='upgrade_small_shipyard'))
-    markup.add(types.InlineKeyboardButton("کشتی‌سازی متوسط", callback_data='upgrade_medium_shipyard'))
-    markup.add(types.InlineKeyboardButton("کشتی‌سازی بزرگ", callback_data='upgrade_large_shipyard'))
-    bot.send_message(message.chat.id, "انتخاب کنید که کدام بخش را میخواهید ارتقا دهید", reply_markup=markup)
-
+    if enable_bot == True:
+        if UpGrade == True: 
+            markup = types.InlineKeyboardMarkup(row_width=3)
+            markup.add(types.InlineKeyboardButton("کارخونه سنگ", callback_data='upgrade_stone_factory'))
+            markup.add(types.InlineKeyboardButton("کارخونه چوب", callback_data='upgrade_wood_factory'))
+            markup.add(types.InlineKeyboardButton("کارخونه آهن", callback_data='upgrade_iron_factory'))
+            markup.add(types.InlineKeyboardButton("معدن طلا", callback_data='upgrade_gold_mine'))
+            markup.add(types.InlineKeyboardButton("زمین کشاورزی", callback_data='upgrade_farm_farm'))
+            markup.add(types.InlineKeyboardButton("دامداری", callback_data='upgrade_animal_farm'))
+            markup.add(types.InlineKeyboardButton("کارخانه لباس", callback_data='upgrade_clothes_factory'))
+            markup.add(types.InlineKeyboardButton("بانک", callback_data='upgrade_bank_bank'))
+            markup.add(types.InlineKeyboardButton("کمپ سرباز شمشیرزن", callback_data='upgrade_swordsmen_camp'))
+            markup.add(types.InlineKeyboardButton("کمپ سرباز تفنگدار", callback_data='upgrade_gunmen_camp'))
+            markup.add(types.InlineKeyboardButton("کمپ سواره‌نظام شمشیرزن", callback_data='upgrade_cavalryswordsmen_camp'))
+            markup.add(types.InlineKeyboardButton("کمپ سواره‌نظام تفنگدار", callback_data='upgrade_cavalrygunmen_camp'))
+            markup.add(types.InlineKeyboardButton("کمپ گارد ویژه", callback_data='upgrade_specialguard_camp'))
+            markup.add(types.InlineKeyboardButton("کارخانه توپ متوسط", callback_data='upgrade_mediumcannon_factory'))
+            markup.add(types.InlineKeyboardButton("کارخانه توپ بزرگ", callback_data='upgrade_largecannon_factory'))
+            markup.add(types.InlineKeyboardButton("کشتی‌سازی کوچک", callback_data='upgrade_small_shipyard'))
+            markup.add(types.InlineKeyboardButton("کشتی‌سازی متوسط", callback_data='upgrade_medium_shipyard'))
+            markup.add(types.InlineKeyboardButton("کشتی‌سازی بزرگ", callback_data='upgrade_large_shipyard'))
+            bot.send_message(message.chat.id, "انتخاب کنید که کدام بخش را میخواهید ارتقا دهید", reply_markup=markup)
+        else: 
+            bot.send_message(message.chat.id, "بخش ارتقا خاموش است")
+    else:
+        bot.send_message(message.chat.id , "ربات خاموش است")
 
 def confirm_upgrade(message):
     cost_message = get_upgrade_cost_message()
@@ -446,9 +470,14 @@ def apply_upgrade(group_id):
 
 
 def ask_for_private_message(message, user_id):
-    bot.send_message(message.chat.id, "لطفا پیام خصوصی خود را وارد کنید:")
-    bot.register_next_step_handler(message, lambda msg: get_private_message(msg, user_id))
-
+    if enable_bot == True:
+        if PrivateMessage == True:
+            bot.send_message(message.chat.id, "لطفا پیام خصوصی خود را وارد کنید:")
+            bot.register_next_step_handler(message, lambda msg: get_private_message(msg, user_id))
+        else:
+            bot.send_message(message.chat.id, "این قابلیت خاموش است")
+    else:
+        bot.send_message(message.chat.id, "ربات خاموش است")
 
 def get_private_message(message, user_id):
     private_message = escape_html(message.text)
@@ -507,10 +536,15 @@ def set_new_asset_value(message, group_id):
 
 
 def show_treaty_options(message):
-    markup = types.InlineKeyboardMarkup()
-    markup.add(types.InlineKeyboardButton("ثبت معاهده جدید", callback_data='treaty_new'))
-    bot.send_message(message.chat.id, "انتخاب کنید که کدام بخش را میخواهید انجام دهید", reply_markup=markup)
-
+    if enable_bot == True:
+        if treaty == True:
+            markup = types.InlineKeyboardMarkup()
+            markup.add(types.InlineKeyboardButton("ثبت معاهده جدید", callback_data='treaty_new'))
+            bot.send_message(message.chat.id, "انتخاب کنید که کدام بخش را میخواهید انجام دهید", reply_markup=markup)
+        else:
+            bot.send_message(message.chat.id, "این قابلیت خاموش است")
+    else:
+        bot.send_message(message.chat.id, "ربات خاموش است")
 
 def ask_for_treaty_content(message, user_id):
     bot.send_message(message.chat.id, "لطفا محتوای معاهده را وارد کنید:")
@@ -628,9 +662,14 @@ def collect_factory_output(call):
 
 
 def ask_for_statement(message, user_id):
-    bot.send_message(message.chat.id, "<b>لطفا بیانیه خود را ارسال کنید </b>", parse_mode='HTML')
-    bot.register_next_step_handler(message, lambda msg: send_statement(msg, user_id))
-
+    if enable_bot == True:
+        if Statement == True:
+            bot.send_message(message.chat.id, "<b>لطفا بیانیه خود را ارسال کنید </b>", parse_mode='HTML')
+            bot.register_next_step_handler(message, lambda msg: send_statement(msg, user_id))
+        else:
+            bot.send_message(message.chat.id, "این قابلیت خاموش است")
+    else:
+        bot.send_message(message.chat.id, "ربات خاموش است")
 
 def send_statement(message, user_id):
     user_info = bot.get_chat(user_id)
@@ -665,12 +704,17 @@ def send_statement(message, user_id):
 
 
 def ask_for_attack_type(message):
-    markup = types.InlineKeyboardMarkup(row_width=2)
-    markup.add(types.InlineKeyboardButton("زمینی", callback_data='attack_type_land'))
-    markup.add(types.InlineKeyboardButton("دریایی", callback_data='attack_type_sea'))
-    #markup.add(types.InlineKeyboardButton("هوایی", callback_data='attack_type_air'))
-    bot.send_message(message.chat.id, "نوع لشکرکشی را انتخاب کنید:", reply_markup=markup)
-
+    if enable_bot == True:
+        if WarSystem == True:
+            markup = types.InlineKeyboardMarkup(row_width=2)
+            markup.add(types.InlineKeyboardButton("زمینی", callback_data='attack_type_land'))
+            markup.add(types.InlineKeyboardButton("دریایی", callback_data='attack_type_sea'))
+            #markup.add(types.InlineKeyboardButton("هوایی", callback_data='attack_type_air'))
+            bot.send_message(message.chat.id, "نوع لشکرکشی را انتخاب کنید:", reply_markup=markup)
+        else:
+            bot.send_message(message.chat.id, "این قابلیت خاموش است")
+    else:
+        bot.send_message(message.chat.id, "ربات خاموش است")
 
 def handle_attack_type_selection(call):
     global photo_url
