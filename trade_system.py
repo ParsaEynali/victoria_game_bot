@@ -1236,6 +1236,23 @@ def active_trade_groups():
     return groups
 
 
+def active_vehicle_kinds():
+    """Group ids mapped to the trade kinds ('sea'/'land') they have in flight.
+
+    A convoy locks its own vehicles for the journey, so a country with a live
+    sea trade cannot pledge its ships to a coalition campaign, and a land one
+    blocks its caravans. coalition.py asks this through an injected guard; it
+    never imports this module.
+    """
+    kinds = {}
+    placeholders = ', '.join('?' * len(LIVE_STATUSES))
+    for row in _q(f"SELECT sender_group_id, receiver_group_id, mode FROM trades "
+                  f"WHERE status IN ({placeholders})", LIVE_STATUSES):
+        for gid in (row['sender_group_id'], row['receiver_group_id']):
+            kinds.setdefault(gid, set()).add(row['mode'])
+    return kinds
+
+
 # ---------------------------------------------------------------------------
 # Callback entry point
 # ---------------------------------------------------------------------------

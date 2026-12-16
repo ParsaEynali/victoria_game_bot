@@ -48,6 +48,7 @@ A **multiplayer strategic resource-management game bot** for Telegram groups. Pl
 | 🔔 **Weekly Production Cycles** | Collect factory and building outputs on a weekly schedule |
 | 💬 **In-Game Communication** | Send private messages between groups and publish statements to channels |
 | 🛡️ **Attack & Defense** | Plan and record military campaigns with detailed attack tracking |
+| 🤝 **Coalition Campaigns** | A lord invites up to two other lords on a joint campaign; every participant pledges real troops that are escrowed until the campaign is resolved, and the war channel hears every commander's name |
 | 🚢 **World Trade** | Send goods to other lords by sea or land across a world map of oceans, straits, canals and Silk-Road passes — route choice, tolls, chokepoint ownership, and live convoy tracking |
 | 🛡️ **Admin Dashboard** | An inline `/admin` panel: player and world statistics, economy and military overviews, per-feature on/off switches, an admin action log, extra admins, country reset, and campaign/trade photos |
 | 🧩 **Custom Asset Types** | Resources, units and buildings are data, not code. Add archers, their training camp, its weekly output and its upgrade cost from inside Telegram — no Python, no migration |
@@ -168,6 +169,10 @@ Players can no longer register themselves. An admin **replies to the player's me
 ### Campaigns and the war channel
 
 Public campaign announcements go to the **war channel** (`WAR_CHANNEL_ID`) and carry only the commander, origin, destination and arrival time. The full report, including the army details the player typed, is sent privately to the owner and every admin.
+
+### Coalition campaigns
+
+A campaign does not have to be a solo act. Under ⚔️ the starting lord picks 🤝 **Joint campaign**, fills the same form, and pledges troops of their own — they are deducted immediately and locked for the journey. Up to two other lords (the cap is an admin setting) are invited in their own group chat with a Join / Decline message; joining means pledging troops the same way. The ⚔️ **March** button sends everyone to the war channel with every commander named, and an admin ends the campaign from the panel by entering a survival percentage per participant — what survives is credited back, in one transaction. A country on a coalition can join no other, and ships or caravans cannot be pledged while the matching trade is in flight. The whole feature lives behind its own toggle in the admin panel.
 
 ---
 
@@ -346,7 +351,7 @@ cd tests
 python -m unittest discover -s . -t .
 ```
 
-It covers configuration resolution, access control, feature toggles, the action log, statistics, country reset, lord appointment, the RTL arrow direction, photo handling, the asset catalog (adding, retuning, hiding, upgrade accounting) and loads all three entry points end to end — including adding archers through the panel and checking a player can then train them.
+It covers configuration resolution, access control, feature toggles, the action log, statistics, country reset, lord appointment, the RTL arrow direction, photo handling, the asset catalog (adding, retuning, hiding, upgrade accounting), coalition campaigns (invites, escrow, launch, resolution, the ally cap) and loads all three entry points end to end — including adding archers through the panel and checking a player can then train them.
 
 ---
 
@@ -368,6 +373,7 @@ Telegram-Strategic-GameBot/
 ├── trade_system.py   # World trade engine shared by all three bots (routing, tolls, live tracking)
 ├── trade_map.py      # The world map as data: places, routes, their names and timings
 ├── trade_map_admin.py# Panel screens for editing the map
+├── coalition.py     # Coalition campaigns: invites, escrowed troops, resolution
 ├── tests/            # Offline test suite (stub bot + in-memory SQLite)
 ├── LICENSE           # MIT License
 ├── SECURITY.md       # Security policy

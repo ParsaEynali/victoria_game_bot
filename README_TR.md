@@ -47,6 +47,7 @@ Telegram grupları için **çok oyunculu stratejik kaynak yönetimi oyun botu**.
 | 🔔 **Haftalık Üretim Döngüleri** | Fabrika ve bina çıktılarını haftalık olarak toplama |
 | 💬 **Oyun İçi İletişim** | Gruplar arası özel mesaj gönderme ve kanala bildiri yayınlama |
 | 🛡️ **Saldırı ve Savunma** | Detaylı saldırı takibi ile askeri seferleri planlama ve kaydetme |
+| 🤝 **İttifak Seferleri** | Bir lord en fazla iki lordu ortak bir sefere davet eder; her katılımcı, sefer sonuçlanana kadar kilitli gerçek birlikler taahhüt eder ve savaş kanalı her komutanın adını duyar |
 | 🚢 **Dünya Ticareti** | Okyanuslar, boğazlar, kanallar ve İpek Yolu geçitlerinden oluşan dünya haritasında deniz ve kara yoluyla diğer lordlara mal gönderme — rota seçimi, geçiş ücretleri, boğaz sahipliği ve canlı sevkiyat takibi |
 | 🛡️ **Yönetim Paneli** | Satır içi `/admin` paneli: oyuncu ve dünya istatistikleri, ekonomi ve askeri özetler, bölüm başına aç/kapat anahtarları, yönetici işlem kaydı, ek yöneticiler, ülke sıfırlama ve sefer/ticaret fotoğrafları |
 | 🧩 **Özel Varlık Türleri** | Kaynaklar, birimler ve binalar koda değil veriye dayanır. Okçuları, onları eğiten kampı, haftalık üretimini ve yükseltme maliyetini Telegram içinden ekleyin — Python yok, veritabanı taşıması yok |
@@ -168,6 +169,10 @@ Oyuncular artık kendilerini kaydedemez. Bir yönetici grupta **oyuncunun mesaj�
 ### Seferler ve savaş kanalı
 
 Genel sefer duyuruları **savaş kanalına** (`WAR_CHANNEL_ID`) gider ve yalnızca komutanı, çıkış noktasını, hedefi ve varış zamanını içerir. Oyuncunun yazdığı ordu bilgileri dahil tam rapor, sahibe ve tüm yöneticilere özel olarak gönderilir.
+
+### İttifak seferleri
+
+Bir sefer tek kişilik olmak zorunda değil. ⚔️ altında başlayan lord 🤝 **Ortak sefer** seçer, aynı formu doldurur ve kendi ordusundan birlikler taahhüt eder — anında düşülür ve yol boyunca kilitli kalırlar. En fazla iki lorda (üst sınır bir yönetici ayarıdır) kendi grup sohbetlerinde bir Katıl / Reddet mesajıyla davet gönderilir; katılmak, aynı şekilde birlik taahhüt etmek demektir. ⚔️ **Yürüyüş!** düğmesi herkesi, her komutanın adıyla savaş kanalına yollar; bir yönetici, panelde katılımcı başına bir hayatta kalma yüzdesi girerek seferi bitirir — kurtulanlar tek bir işlemde ülkelerine geri kredilenir. Bir ittifakta olan ülke başkasına katılamaz ve aynı türde bir ticaret sürerken gemi veya kervan taahhüt edilemez. Tüm özellik, yönetici panelinde kendi anahtarının arkasındadır.
 
 ---
 
@@ -355,6 +360,7 @@ Telegram-Strategic-GameBot/
 ├── trade_system.py   # Üç botun paylaştığı dünya ticareti motoru (rotalama, geçiş ücretleri, canlı takip)
 ├── trade_map.py      # Veri olarak dünya haritası: yerler, yollar, adları ve süreleri
 ├── trade_map_admin.py# Haritayı düzenlemek için panel ekranları
+├── coalition.py     # İttifak seferleri: davetler, taahhüt edilen birlikler, sonuçlandırma
 ├── tests/            # Çevrimdışı test paketi (sahte bot + bellek içi SQLite)
 ├── LICENSE           # MIT Lisansı
 ├── SECURITY.md       # Güvenlik politikası

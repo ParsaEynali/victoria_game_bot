@@ -6,6 +6,7 @@ import html
 import admin_panel
 import asset_catalog
 import broadcast
+import coalition
 import asset_ui
 import bot_config
 import trade_system
@@ -98,7 +99,21 @@ asset_ui.init(bot, conn, lang='en', audit=admin_panel.log,
 # languages, with a confirmation step and no length limit on a statement.
 broadcast.init(bot, conn, CHANNEL_ID, WAR_CHANNEL_ID, lang='en',
                is_admin=admin_panel.is_admin, notify_admins=admin_panel.notify_admins,
-               war_photo=admin_panel.war_photo, audit=admin_panel.log)
+               war_photo=admin_panel.war_photo, audit=admin_panel.log,
+               joint_enabled=lambda: admin_panel.feature_enabled('coalition'))
+
+# Coalition campaigns: several lords, one campaign. The vehicle guard keeps
+# pledged ships and caravans away from a trade already in flight.
+coalition.init(bot, conn, CHANNEL_ID, WAR_CHANNEL_ID, lang='en',
+               is_admin=admin_panel.is_admin, require_owner=admin_panel.is_owner,
+               require_admin=admin_panel._require_admin,
+               answer=admin_panel._answer, show=admin_panel._show,
+               log=admin_panel.log, next_step=admin_panel._next_step,
+               back_button=admin_panel._back_row, title=admin_panel._title,
+               notify_admins=admin_panel.notify_admins,
+               war_photo=admin_panel.war_photo)
+coalition.set_vehicle_guard(
+    lambda gid, kind: kind in trade_system.active_vehicle_kinds().get(gid, ()))
 
 # Trade admin screens stay reachable even when the player-facing trade feature
 # is switched off. The list lives in trade_system, which owns those screens, so
@@ -305,6 +320,12 @@ def callback_query(call):
         if not admin_panel.require_feature(call, feature):
             return
         broadcast.handle_callback(call)
+        return
+    if call.data.startswith('cc:'):
+        # Coalition campaigns, behind their own feature toggle.
+        if not admin_panel.require_feature(call, 'coalition'):
+            return
+        coalition.handle_callback(call)
         return
     if call.data.startswith('trd:'):
         op = call.data.split(':')[1] if ':' in call.data else ''

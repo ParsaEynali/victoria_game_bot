@@ -19,7 +19,7 @@ commander.
 | Where the invite lands | In the invited lord's own group chat, as an inline message with ✅ Join / ❌ Decline — the treaty confirmation pattern. |
 | Invite expiry | A tap on a stale invite (older than the panel's expiry setting, default 7 days) is refused with the same wording the campaign draft expiry already uses. |
 | Troop commitment | Each participant commits specific unit types and amounts when joining. The units are **deducted immediately** and returned on resolution — the escrow pattern the trade system already uses for cargo and vehicles. |
-| Losses and spoils | No battle simulation. When the campaign is resolved, the admin enters what came back (or lost) per participant; the bot applies it in one transaction. Spoils, if any, are typed as resources the same way. |
+| Losses and spoils | No battle simulation. When the campaign is resolved, the admin enters a **survival percentage per participant**; the bot returns that fraction of every pledged unit in one transaction and credits the rest as lost. Spoils are not modelled in this version. |
 | Ships and caravans | A country with a sea trade in flight cannot commit ships; a land trade in flight blocks caravans. Same guard family as "cannot retire a country while a trade is in flight". |
 | One campaign per country | A country with committed troops in an open or launched coalition can neither start nor join another. |
 | Feature flag | A new `coalition` feature toggle in ⚙️ *Enable/disable sections*. When off, the joint-campaign option vanishes from the campaign menu and its callbacks are refused, like every other section. |
@@ -105,8 +105,8 @@ launch (leader)     'launch' button -> at least one ally joined or confirmed sol
                     -> status 'launched' -> war channel announcement naming
                     every commander with their committed strength
 
-resolve (admin)     panel screen -> per-participant survivors and spoils
-                    -> one transaction returns survivors' units and credits spoils
+resolve (admin)     panel screen -> a survival percentage per participant
+                    -> one transaction returns that fraction of every pledge
                     -> status 'resolved' -> every lock released
 
 cancel (leader)     before launch only -> full refund of every commitment

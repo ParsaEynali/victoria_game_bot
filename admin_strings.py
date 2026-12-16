@@ -13,7 +13,7 @@ their labels live in the asset_labels table. See asset_catalog.py.
 # ---------------------------------------------------------------------------
 
 FEATURES = ('assets', 'upgrade', 'statement', 'private_message', 'treaty',
-            'attack', 'trade', 'weekly_update', 'setlord')
+            'attack', 'coalition', 'trade', 'weekly_update', 'setlord')
 
 # Actions written to admin_log; label lives under 'act_<name>' in STRINGS.
 ACTIONS = ('asset_edit', 'feature_toggle', 'weekly_update', 'reset_country', 'lord_assign',
@@ -23,7 +23,9 @@ ACTIONS = ('asset_edit', 'feature_toggle', 'weekly_update', 'reset_country', 'lo
            'statement', 'campaign',
            'trade_config', 'chokepoint_owner', 'group_home', 'trade_mode',
            'asset_add', 'asset_type_edit', 'asset_hide', 'asset_cost', 'asset_kind_order',
-           'asset_level')
+           'asset_level', 'coalition_open', 'coalition_invite', 'coalition_join',
+           'coalition_decline', 'coalition_launch', 'coalition_resolve',
+           'coalition_cancel', 'coalition_config')
 
 # CatalogError codes that get their own message; anything else falls back to
 # 'err_generic'. Kept next to the strings so the two stay in step.
@@ -88,6 +90,7 @@ STRINGS = {
         'act_bot_switch': "باز/بسته کردن ربات",
         'act_statement': "بیانیه",
         'act_campaign': "لشکرکشی",
+        'act_coalition_open': "ساخت لشکرکشی مشترک", 'act_coalition_invite': "دعوت به ائتلاف", 'act_coalition_join': "پیوستن به ائتلاف", 'act_coalition_decline': "رد دعوت ائتلاف", 'act_coalition_launch': "آغاز لشکرکشی مشترک", 'act_coalition_resolve': "پایان لشکرکشی مشترک", 'act_coalition_cancel': "لغو لشکرکشی مشترک", 'act_coalition_config': "تنظیمات ائتلاف",
         'feat_title': "⚙️ بخش‌های ربات — برای تغییر وضعیت روی هر مورد بزنید:",
         'feat_on': "✅",
         'feat_off': "❌",
@@ -101,6 +104,8 @@ STRINGS = {
         'feat_trade': "🚢 تجارت جهانی",
         'feat_weekly_update': "🔨 آپ هفتگی",
         'feat_setlord': "👤 ثبت لرد",
+        'feat_coalition': "🤝 لشکرکشی مشترک",
+        'btn_coalition': "⚔️ لشکرکشی‌های مشترک",
         'log_title': "🧾 گزارش اقدامات (صفحه {p} از {n}):",
         'log_empty': "هنوز هیچ اقدامی ثبت نشده است.",
         'log_row': "▫️ <b>{action}</b> — {actor}\n   {target}{detail}\n   🕓 {ts}",
@@ -420,6 +425,7 @@ STRINGS = {
         'act_bot_switch': "bot opened/closed",
         'act_statement': "statement",
         'act_campaign': "campaign",
+        'act_coalition_open': "coalition opened", 'act_coalition_invite': "coalition invite", 'act_coalition_join': "coalition joined", 'act_coalition_decline': "coalition declined", 'act_coalition_launch': "coalition launched", 'act_coalition_resolve': "coalition resolved", 'act_coalition_cancel': "coalition cancelled", 'act_coalition_config': "coalition settings",
         'feat_title': "⚙️ Bot sections — tap one to toggle it:",
         'feat_on': "✅",
         'feat_off': "❌",
@@ -433,6 +439,8 @@ STRINGS = {
         'feat_trade': "🚢 World trade",
         'feat_weekly_update': "🔨 Weekly update",
         'feat_setlord': "👤 Lord registration",
+        'feat_coalition': "🤝 Coalition campaigns",
+        'btn_coalition': "⚔️ Coalition campaigns",
         'log_title': "🧾 Admin action log (page {p} of {n}):",
         'log_empty': "No admin action has been recorded yet.",
         'log_row': "▫️ <b>{action}</b> — {actor}\n   {target}{detail}\n   🕓 {ts}",
@@ -756,6 +764,7 @@ STRINGS = {
         'act_bot_switch': "bot açıldı/kapatıldı",
         'act_statement': "bildiri",
         'act_campaign': "sefer",
+        'act_coalition_open': "ittifak seferi açıldı", 'act_coalition_invite': "ittifak daveti", 'act_coalition_join': "ittifaka katılma", 'act_coalition_decline': "ittifak daveti reddi", 'act_coalition_launch': "ittifak seferi başladı", 'act_coalition_resolve': "ittifak seferi sonuçlandı", 'act_coalition_cancel': "ittifak seferi iptali", 'act_coalition_config': "ittifak ayarları",
         'feat_title': "⚙️ Bot bölümleri — durumu değiştirmek için birine dokunun:",
         'feat_on': "✅",
         'feat_off': "❌",
@@ -769,6 +778,8 @@ STRINGS = {
         'feat_trade': "🚢 Dünya ticareti",
         'feat_weekly_update': "🔨 Haftalık güncelleme",
         'feat_setlord': "👤 Lord kaydı",
+        'feat_coalition': "🤝 İttifak seferleri",
+        'btn_coalition': "⚔️ İttifak seferleri",
         'log_title': "🧾 Yönetici işlem kaydı ({p}/{n}. sayfa):",
         'log_empty': "Henüz hiçbir yönetici işlemi kaydedilmedi.",
         'log_row': "▫️ <b>{action}</b> — {actor}\n   {target}{detail}\n   🕓 {ts}",

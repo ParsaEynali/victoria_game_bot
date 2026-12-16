@@ -37,6 +37,7 @@ _is_admin = None
 _notify_admins = None
 _war_photo = None
 _audit = None
+_joint_enabled = None     # injected; says whether the coalition feature is on
 _lock = threading.RLock()
 
 PREFIX = 'bc:'
@@ -88,6 +89,7 @@ STRINGS = {
         'at_pick_type': "نوع لشکرکشی را انتخاب کنید:",
         'at_land': "زمینی",
         'at_sea': "دریایی",
+        'at_joint': "🤝 لشکرکشی مشترک",
         'at_ask_details': "اطلاعات ارتش خود را وارد کنید:",
         'at_ask_origin': "مبدا لشکرکشی را وارد کنید:",
         'at_ask_dest': "مقصد لشکرکشی را وارد کنید:",
@@ -126,6 +128,7 @@ STRINGS = {
         'at_pick_type': "Choose the type of military campaign:",
         'at_land': "Land",
         'at_sea': "Sea",
+        'at_joint': "Joint campaign",
         'at_ask_details': "Please enter your army information:",
         'at_ask_origin': "Enter the origin of the campaign:",
         'at_ask_dest': "Enter the destination of the campaign:",
@@ -164,6 +167,7 @@ STRINGS = {
         'at_pick_type': "Sefer türünü seçin:",
         'at_land': "Kara",
         'at_sea': "Deniz",
+        'at_joint': "İttifak seferi",
         'at_ask_details': "Ordu bilgilerinizi girin:",
         'at_ask_origin': "Seferin çıkış yerini girin:",
         'at_ask_dest': "Seferin hedefini girin:",
@@ -182,9 +186,9 @@ STRINGS = {
 
 
 def init(bot, conn, channel_id, war_channel_id, lang='fa', is_admin=None,
-         notify_admins=None, war_photo=None, audit=None):
+         notify_admins=None, war_photo=None, audit=None, joint_enabled=None):
     global _bot, _conn, _CHANNEL, _WAR_CHANNEL, _lang, _is_admin
-    global _notify_admins, _war_photo, _audit
+    global _notify_admins, _war_photo, _audit, _joint_enabled
     assert lang in STRINGS, f"unsupported lang: {lang}"
     assert set(STRINGS['fa']) == set(STRINGS['en']) == set(STRINGS['tr']), \
         "STRINGS language key sets differ"
@@ -197,6 +201,7 @@ def init(bot, conn, channel_id, war_channel_id, lang='fa', is_admin=None,
     _notify_admins = notify_admins
     _war_photo = war_photo
     _audit = audit
+    _joint_enabled = joint_enabled
 
 
 # ---------------------------------------------------------------------------
@@ -450,6 +455,11 @@ def start_campaign(message, user_id):
     markup = types.InlineKeyboardMarkup(row_width=2)
     markup.add(types.InlineKeyboardButton(_t('at_land'), callback_data='bc:at:land'),
                types.InlineKeyboardButton(_t('at_sea'), callback_data='bc:at:sea'))
+    # The joint option hands off to coalition.py ('cc:' callbacks), which owns
+    # everything about a campaign that has members. It appears only while the
+    # coalition feature is on.
+    if _joint_enabled is None or _joint_enabled():
+        markup.add(types.InlineKeyboardButton(_t('at_joint'), callback_data='cc:new'))
     _bot.send_message(message.chat.id, _t('at_pick_type'), reply_markup=markup)
 
 

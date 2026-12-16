@@ -26,6 +26,7 @@ from telebot import types
 
 import asset_admin
 import asset_catalog as catalog
+import coalition
 import country_assets
 from admin_strings import FEATURES, STRINGS
 
@@ -444,6 +445,8 @@ def handle_callback(call):
             asset_admin.handle(call, parts)
         elif op in country_assets.OPS:
             country_assets.handle(call, parts)
+        elif op in coalition.OPS:
+            coalition.handle(call, parts)
         elif op == 'nop':
             _answer(call)
         elif op == 'home':
@@ -547,6 +550,7 @@ def _panel_markup(user_id):
     markup.add(types.InlineKeyboardButton(_t('btn_trade_photo'), callback_data='trd:ph'),
                types.InlineKeyboardButton(_t('btn_war_photo'), callback_data='ap:wp'))
     markup.add(types.InlineKeyboardButton(_t('btn_trade_adm'), callback_data='trd:adm'))
+    markup.add(types.InlineKeyboardButton(_t('btn_coalition'), callback_data='ap:col'))
     if is_owner(user_id):
         markup.add(types.InlineKeyboardButton(_t('btn_admins'), callback_data='ap:adm'))
         markup.add(types.InlineKeyboardButton(_t('btn_factory'), callback_data='ap:fac'))
